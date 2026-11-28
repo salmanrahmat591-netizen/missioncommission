@@ -58,7 +58,7 @@ const SECTIONS=[
   {id:'pn',name:'PN Cadet',short:'PNC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'issb',name:'ISSB (Inter Services Selection Board)',short:'ISSB',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'interview',name:'Initial Interview',short:'INT',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'afns',name:'AFNS (Armed Forces Nursing Service)',short:'AFNS',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
+  {id:'afns',name:'AFNS (Armed Forces Nursing Service)',short:'AFNS',tests:i=>!!TESTS[i].shared||TESTS[i].course==='afns',defPart:'verbal',parts:PARTS},
   {id:'lcc',name:'LCC (Lady Cadet Course)',short:'LCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'paf',name:'PAF (Pakistan Air Force)',short:'PAF',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'scc',name:'SCC (Short Commission Course)',short:'SCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
@@ -185,33 +185,100 @@ function adminBtn(){
 function wmark(){return h('img',{class:'wm',src:LOGO_L,alt:'','aria-hidden':'true',width:'300',height:'300'})}
 function sealImg(cls,src,px){return h('img',{class:cls,src:src||LOGO_S,alt:'Mission Commission logo',width:String(px||96),height:String(px||96),draggable:'false'})}
 
+function navbar(opts){
+  opts=opts||{};
+  const go=id=>()=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})};
+  const brand=h('button',{class:'nv-brand',id:'nv-brand',type:'button','aria-label':'Mission Commission home',on:{click:()=>intro()}},
+    h('img',{src:LOGO_S,alt:'',width:'36',height:'36',draggable:'false'}),
+    h('span',{class:'nv-t'},h('b',{},'MISSION COMMISSION'),h('small',{},'Student portal')));
+  const links=h('nav',{class:'nv-links','aria-label':'Main'},
+    opts.home?h('button',{type:'button',class:'on',on:{click:()=>intro()}},'Home'):null,
+    opts.land?h('button',{type:'button',class:'on',on:{click:()=>{const e=document.getElementById('intro');if(e)e.scrollTo({top:0,behavior:'smooth'})}}},'Home'):null,
+    opts.land?h('button',{type:'button',on:{click:go('ic-courses')}},'Courses'):null,
+    opts.land?h('button',{type:'button',on:{click:go('ic-how')}},'How it works'):null,
+    opts.land?h('button',{type:'button',on:{click:go('ic-contact')}},'Contact'):null,
+    opts.back?h('button',{type:'button',id:'back-btn',on:{click:opts.back}},'← Back'):null);
+  const right=h('div',{class:'nv-r'},
+    h('button',{class:'nv-theme',id:'theme-btn',type:'button',on:{click:toggleTheme},'aria-label':'Change theme'},'Theme'),
+    adminBtn(),
+    opts.noLogin?null:h('button',{class:'gbtn nv-login',id:'intro-login',type:'button',on:{click:login}},'Student login'));
+  return h('header',{class:'nv'},h('div',{class:'nv-in'},brand,links,right));
+}
+
 function intro(){
   const name=LS.get('mc-user');
   const wa=waLink('Assalam o Alaikum. I want to join Mission Commission and need course access.\nDevice: '+deviceId());
-  const title=h('h1',{class:'it','aria-label':'Mission Commission'});
-  let n=0;
-  ['MISSION','COMMISSION'].forEach(w=>{
-    const line=h('span',{class:'itl','aria-hidden':'true'});
-    w.split('').forEach(ch=>line.appendChild(h('span',{class:'ch',style:'animation-delay:'+(0.7+0.05*n++)+'s'},ch)));
-    title.appendChild(line);
-  });
-  const stars=h('div',{class:'stars','aria-hidden':'true'});
-  for(let i=0;i<16;i++)stars.appendChild(h('i',{style:'left:'+((i*37+11)%96)+'%;top:'+((i*53+7)%92)+'%;animation-delay:'+((i%7)*0.45)+'s;--s:'+(6+(i%4)*3)+'px'}));
-  const wa_btn=h('a',{class:'btn ibtn wa',id:'intro-wa',href:wa,target:'_blank',rel:'noopener'});
+  const nq=TESTS.reduce((a,t)=>a+t.qs.length,0);
+  const nfile=Object.values(FILES).reduce((a,l)=>a+l.length,0);
+  const fmt=n=>n>=1000?(Math.floor(n/100)/10).toLocaleString('en-US')+'k+':String(n);
+  const wa_btn=h('a',{class:'gbtn ghostl wa',id:'intro-wa',href:wa,target:'_blank',rel:'noopener'});
   wa_btn.innerHTML=WA_SVG+'<span>WhatsApp</span>';
+  const wa2=h('a',{class:'gbtn',id:'intro-wa2',href:wa,target:'_blank',rel:'noopener'},'Request access →');
+  const emblem=h('div',{class:'emblem'},h('span',{class:'ring r1'}),h('span',{class:'ring r2'}),
+    h('img',{class:'logo-big',src:LOGO_L,alt:'Mission Commission logo',width:'460',height:'460',draggable:'false'}));
+  const hero=h('section',{class:'hero'},h('div',{class:'hero-in'},
+    h('div',{class:'hero-tx'},
+      h('p',{class:'eyb'},'Pakistan armed forces preparation'),
+      h('h1',{class:'hh','aria-label':'Prepare like a future officer'},'PREPARE LIKE A ',h('span',{},'FUTURE OFFICER.')),
+      h('p',{class:'hp'},'ISSB, TCC, Long Course, AMC, PN Cadet, AFNS, PAF, SCC and PMA preparation in one place: timed mock tests, verbal, non-verbal and academic MCQs, and study files, on your phone and computer.'),
+      h('div',{class:'hbtns'},
+        h('button',{class:'gbtn',id:'intro-browse',type:'button',on:{click:home}},'Explore all courses'),
+        h('button',{class:'gbtn ghostl',id:'intro-login2',type:'button',on:{click:login}},'Student login'),
+        wa_btn),
+      h('p',{class:'hchk'},h('span',{},'✓ Timed tests with results'),h('span',{},'✓ Files to view and download'),h('span',{},'✓ 30 days access per course')),
+      name?h('p',{class:'hchk'},'Welcome back, '+name+'.'):null),
+    emblem));
+  const stats=h('div',{class:'stats'},
+    h('div',{},h('b',{},fmt(nq)),h('span',{},'MCQs')),
+    h('div',{},h('b',{},String(TESTS.length)),h('span',{},'Mock tests')),
+    h('div',{},h('b',{},String(SECTIONS.length)),h('span',{},'Courses')),
+    h('div',{},h('b',{},String(nfile)),h('span',{},'Study files')));
+  const feat=h('div',{class:'fgrid'});
+  SECTIONS.slice(0,3).forEach(sec=>{
+    const nt=secIdx(sec).length;
+    feat.appendChild(h('div',{class:'fcard'},
+      h('div',{class:'fc-top'},icon(sec.id),h('span',{class:'tag'},nt+' tests')),
+      h('h3',{},sec.name),
+      h('p',{},'Verbal, non-verbal and academic mock tests with timer and result review, plus study files.'),
+      h('button',{class:'gbtn full',type:'button',on:{click:()=>section(sec.id,'tests')}},'Start preparing →')));
+  });
+  const adv=[['Timed mock tests','Each test runs on a countdown with a question palette, then shows your score and every answer.'],
+    ['Three portions','Verbal, Non-Verbal and Academics for every course, arranged the same way.'],
+    ['Study files','Notes and solved MCQs you can open and download from each course.'],
+    ['Pictures kept exact','Non-verbal questions keep their original shapes and options.'],
+    ['Phone friendly','Works in Chrome or Safari on any phone, tablet or computer.'],
+    ['Safe access','Your unlock link works on your device for 30 days. No password to remember.']];
+  const advg=h('div',{class:'agrid'});
+  adv.forEach((a,i)=>advg.appendChild(h('div',{class:'acard'},h('span',{class:'an'},String(i+1)),h('h4',{},a[0]),h('p',{},a[1]))));
+  const steps=[['Request','Choose a course and send the request on WhatsApp.'],['Approval','The owner approves your request.'],['Open link','Tap the access link you receive. The course unlocks.'],['Practice','Take tests and study files for 30 days.']];
+  const stg=h('div',{class:'sgrid'});
+  steps.forEach((s,i)=>stg.appendChild(h('div',{class:'scard'},h('span',{class:'sn'},'0'+(i+1)),h('h4',{},s[0]),h('p',{},s[1]))));
+  const faqs=[['How do I get access to a course?','Tap Request access, send the WhatsApp message, and wait for the owner. When approved you get a link; opening it unlocks the course on your device for 30 days.'],
+    ['Does it work on mobile and computer?','Yes. Open the website in Chrome or Safari. Do not open it inside a chat app preview.'],
+    ['Can I use the code on another device?','No. Each unlock is tied to the device that requested it. Request again from the new device.'],
+    ['Can I download the files?','Yes. Every course has a Files tab where you can view and download notes.']];
+  const faq=h('div',{class:'faq'});
+  faqs.forEach(f=>faq.appendChild(h('details',{},h('summary',{},f[0]),h('p',{},f[1]))));
+  const sec=(id,eyb,title,sub,body)=>h('section',{class:'lsec',id},h('div',{class:'lsec-in'},
+    h('div',{class:'lhead'},h('span',{class:'eyb'},eyb),h('h2',{},title),sub?h('p',{},sub):null),body));
   const root=h('div',{class:'intro-pg',id:'intro'},
-    stars,
-    (function(){const b=adminBtn();return b})(),
-    h('div',{class:'emblem'},h('span',{class:'ring r1'}),h('span',{class:'ring r2'}),
-      h('img',{class:'logo-big',src:LOGO_L,alt:'Mission Commission logo',width:'460',height:'460',draggable:'false'})),
-    title,
-    h('p',{class:'is'},'ISSB preparation for armed forces'),
-    h('p',{class:'iq'},'Prepare today, lead tomorrow'),
-    h('div',{class:'iacts'},wa_btn,
-      h('button',{class:'btn ibtn lg',id:'intro-login',type:'button',on:{click:login}},name?'Login':'Login')),
-    h('button',{class:'ilink',id:'intro-browse',type:'button',on:{click:home}},name?'Welcome back, '+name+'. Browse courses':'Browse courses'),
-    h('a',{class:'ilink iprivacy',href:'privacy.html',id:'intro-privacy'},'Privacy'),
-    h('div',{class:'istripe','aria-hidden':'true'}));
+    navbar({land:true}),
+    hero,
+    h('div',{class:'lsec-in'},stats),
+    sec('ic-courses','What we offer','Featured courses','Start with a course below, or see all of them.',h('div',{},feat,
+      h('p',{class:'vall'},h('button',{class:'ilink',type:'button',on:{click:home}},'View all courses →')))),
+    sec('ic-adv','Why Mission Commission','What you get','Everything for the initial test in one place.',advg),
+    sec('ic-how','How it works','Get access in four steps','',stg),
+    sec('ic-faq','Common questions','Frequently asked questions','',faq),
+    h('section',{class:'lsec'},h('div',{class:'lsec-in'},h('div',{class:'cta'},
+      h('div',{},h('span',{class:'eyb'},'Start today'),h('h2',{},'READY TO PREPARE LIKE A FUTURE OFFICER?')),
+      wa2))),
+    h('footer',{class:'lfoot',id:'ic-contact'},h('div',{class:'lsec-in lf-in'},
+      h('div',{class:'lf-b'},h('img',{src:LOGO_S,alt:'',width:'36',height:'36'}),h('div',{},h('b',{},'MISSION COMMISSION'),h('p',{},'ISSB preparation for armed forces. Prepare today, lead tomorrow.'))),
+      h('div',{class:'lf-c'},h('b',{},'Contact'),h('p',{},'WhatsApp ',h('a',{href:wa,target:'_blank',rel:'noopener'},OWNER_SHOW))),
+      h('div',{class:'lf-c'},h('b',{},'Legal'),h('a',{class:'iprivacy',id:'intro-privacy',href:'privacy.html'},'Privacy Policy'),
+        h('p',{class:'disc'},'Independent preparation app. Not affiliated with or endorsed by Pakistan Army, PAF, Navy or ISPR. Verify dates and rules with official sources.'))),
+      h('p',{class:'copy'},'© '+new Date().getFullYear()+' Mission Commission')));
   mount(root);
 }
 
@@ -234,8 +301,8 @@ function login(){
     else{out.className='lockmsg bad';out.textContent=r.msg}
   };
   [nameIn,codeIn].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
-  mount(masthead('Student login',intro),
-    h('div',{class:'lockcard logincard'},
+  mount(navbar({back:intro,noLogin:true}),
+    h('div',{class:'authpg'},h('div',{class:'lockcard logincard'},
       sealImg('seal',LOGO_L,110),
       h('h2',{},'Login'),
       h('p',{class:'locknote'},'Tap the access link the owner sent on WhatsApp and the course opens by itself. If you only have a code, enter your name and the code here.'),
@@ -244,7 +311,7 @@ function login(){
         h('button',{class:'btn',type:'button',id:'login-go',on:{click:go}},'Login'),
         h('button',{class:'btn ghost',type:'button',id:'login-browse',on:{click:home}},'Request a course')),
       out,
-      h('p',{class:'label lockdev'},'Device '+deviceId()+'  ·  Codes work on the device that requested them')));
+      h('p',{class:'label lockdev'},'Device '+deviceId()+'  ·  Codes work on the device that requested them'))));
 }
 
 /* ---------- Admin (credentials decrypt the signing key, nothing is stored in the app) ---------- */
@@ -271,14 +338,14 @@ function adminLogin(){
     catch(e){const n=(f.n>=5?0:f.n)+1;LS.set('mc-adm-fail',{n,t:Date.now()});out.className='lockmsg bad';out.textContent='Wrong username or password.'}
   };
   [uIn,pIn].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
-  mount(masthead('Admin',intro),
-    h('div',{class:'lockcard logincard'},
+  mount(navbar({back:intro,noLogin:true}),
+    h('div',{class:'authpg'},h('div',{class:'lockcard logincard'},
       sealImg('seal',LOGO_L,96),
       h('h2',{},'Admin login'),
       h('p',{class:'locknote'},'For the owner only. Approve or deny course requests and issue unlock codes.'),
       uIn,pIn,
       h('div',{class:'lockacts',style:'margin-top:12px'},h('button',{class:'btn',type:'button',id:'adm-go',on:{click:go}},'Login')),
-      out));
+      out)));
 }
 function adminPanel(){
   if(!ADMINKEY){adminLogin();return}

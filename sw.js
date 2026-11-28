@@ -2,7 +2,7 @@
    Pages, scripts and data: network first, so a new deploy shows up at once. Falls back to the saved copy when offline.
    Pictures, icons and PDFs: saved on first use and served from the device after that.
    Change VERSION when you want every device to drop its old saved files. */
-const VERSION = 'mc-v1';
+const VERSION='mc-v4';
 const CORE = ['./', 'index.html', 'style.css', 'app.js', 'data/tests.js', 'data/files.js', 'data/admin.js',
   'icons/logo-460.webp', 'icons/logo-120.webp', 'icons/icon-192.png', 'manifest.webmanifest'];
 
