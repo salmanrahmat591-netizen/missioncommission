@@ -3,7 +3,7 @@
 ISSB preparation for armed forces. A static website with timed mock tests (30 minutes each), results and review, study files, and a course access system.
 
 ## Courses
-Technical Cadet Course, Long Course, Army Medical Course, PN Cadet, ISSB, Initial Interview, AFNS, LCC, PAF, SCC, PMA. Each course has Verbal, Non-Verbal and Academics portions and a Files tab.
+Technical Cadet Course, Army Medical Course, PN Cadet, ISSB, Initial Interview, AFNS, LCC, PAF, SCC. Each course has Verbal, Non-Verbal and Academics portions and a Files tab.
 
 ## Project structure
 | Path | What it is |

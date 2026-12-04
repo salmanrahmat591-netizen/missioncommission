@@ -52,18 +52,18 @@ function toggleTheme(){
 const PARTS=[{id:'verbal',name:'Verbal'},{id:'nonverbal',name:'Non-Verbal'},{id:'academics',name:'Academics'}];
 /* Tests marked shared:true (the verbal ones) show in the Verbal portion of every course. */
 const SECTIONS=[
-  {id:'tcc',name:'Technical Cadet Course',short:'TCC',tests:i=>true,defPart:'verbal',parts:PARTS},
-  {id:'long',name:'Long Course',short:'LC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
+  {id:'tcc',name:'Technical Cadet Course',short:'TCC',tests:i=>!TESTS[i].course,defPart:'verbal',parts:PARTS},
   {id:'amc',name:'Army Medical Course',short:'AMC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'pn',name:'PN Cadet',short:'PNC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'issb',name:'ISSB (Inter Services Selection Board)',short:'ISSB',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'interview',name:'Initial Interview',short:'INT',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
+  {id:'pn',name:'PN Cadet',short:'PNC',tests:i=>!!TESTS[i].shared||!TESTS[i].course,defPart:'verbal',parts:PARTS},
+  {id:'issb',name:'ISSB (Inter Services Selection Board)',short:'ISSB',tests:i=>false,blank:true},
+  {id:'interview',name:'Initial Interview',short:'INT',tests:i=>false},
   {id:'afns',name:'AFNS (Armed Forces Nursing Service)',short:'AFNS',tests:i=>!!TESTS[i].shared||TESTS[i].course==='afns',defPart:'verbal',parts:PARTS},
   {id:'lcc',name:'LCC (Lady Cadet Course)',short:'LCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'paf',name:'PAF (Pakistan Air Force)',short:'PAF',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'scc',name:'SCC (Short Commission Course)',short:'SCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'pma',name:'PMA (Pakistan Military Academy)',short:'PMA',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS}];
+  {id:'scc',name:'SCC (Short Commission Course)',short:'SCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS}];
 const FILES=window.FILES;
+/* PN Cadet uses the same academic study files as TCC. */
+if(!FILES.pn)FILES.pn=FILES.tcc;
 /* ---------- Course access (WhatsApp request -> owner-signed unlock code, 30 days per course) ---------- */
 const PUBKEY={kty:'EC',crv:'P-256',x:'B9zNDyali6CUTAOBnnvAhDmsU7bbpVZ7qV6vSuQyKbM',y:'N9ID3D8zQfM920r36i_Wjqo2AQh9GD8BshbI9Rg6mp8',ext:true};
 const OWNER_WA='923187504964', OWNER_SHOW='0318 7504964', ACCESS_DAYS=30;
@@ -162,7 +162,7 @@ function home(){
     grid.appendChild(h('div',{class:'card'},
       h('div',{class:'cardhead'},h('span',{class:'label'},sec.short),icon(sec.id)),
       h('h3',{},sec.name),
-      h('div',{class:'meta'},h('span',{},nt+(nt===1?' test':' tests')),h('span',{},nq+' questions'),h('span',{},nf+(nf===1?' file':' files'))),
+      sec.id==='interview'?h('div',{class:'meta'},h('span',{},'5 portions'),h('span',{},'Forms'),h('span',{},'Essays'),h('span',{},'Experiences')):h('div',{class:'meta'},h('span',{},nt+(nt===1?' test':' tests')),h('span',{},nq+' questions'),h('span',{},nf+(nf===1?' file':' files'))),
       h('div',{class:'label accl'+(ai.s==='ok'?' on':'')},ai.s==='ok'?'Unlocked \u00b7 '+ai.left+(ai.left===1?' day left':' days left'):ai.s==='expired'?'Access ended':'Locked'),
       h('button',{class:'btn',type:'button',id:'sec-'+sec.id,on:{click:()=>section(sec.id,'tests')}},ai.s==='ok'?'Enter':'Request access')));
   });
@@ -205,6 +205,37 @@ function navbar(opts){
   return h('header',{class:'nv'},h('div',{class:'nv-in'},brand,links,right));
 }
 
+function buildSamples(){
+  const pick=(i,from,n)=>TESTS[i]?TESTS[i].qs.slice(from||0,(from||0)+n):[];
+  const ver=TESTS.map((t,i)=>t.part==='verbal'?i:-1).filter(i=>i>=0);
+  const nv=TESTS.map((t,i)=>t.part==='nonverbal'?i:-1).filter(i=>i>=0);
+  const af=TESTS.map((t,i)=>t.course==='afns'?i:-1).filter(i=>i>=0);
+  const tccAc=TESTS.map((t,i)=>(!t.course&&t.part==='academics')?i:-1).filter(i=>i>=0);
+  const mix=(ids,per)=>[].concat(...ids.map(i=>TESTS[i].qs.slice(0,per)));
+  const bio=af.find(i=>/Biology/.test(TESTS[i].sub)), gk=af.find(i=>/General Knowledge/.test(TESTS[i].sub)), qa=af.find(i=>/Q&A/.test(TESTS[i].sub));
+  const eng=tccAc.find(i=>TESTS[i].sub==='English'), mth=tccAc.find(i=>/Math/.test(TESTS[i].sub)), phy=tccAc.find(i=>/Physics/.test(TESTS[i].sub)&&i>8), t37=tccAc.find(i=>/TCC37/.test(TESTS[i].sub));
+  const defs=[
+    ['verbal','Verbal Sample 1',pick(ver[0],0,15)],['verbal','Verbal Sample 2',pick(ver[Math.min(5,ver.length-1)],0,15)],
+    ['nonverbal','Non-Verbal Sample 1',pick(nv[0],0,15)],['nonverbal','Non-Verbal Sample 2',pick(nv[Math.min(5,nv.length-1)],0,15)],
+    ['academics','Academics Sample 1 (Physics)',pick(tccAc[0],0,15)],
+    ['academics','Academics Sample 2 (TCC mix)',mix([eng,mth,phy,t37,tccAc[1]].filter(x=>x!=null),3).slice(0,15)],
+    ['academics','Academics Sample 3 (AFNS)',mix([bio,gk,qa].filter(x=>x!=null),5).slice(0,15)]];
+  return defs.map(d=>({sample:true,sub:d[0],name:d[1],qs:d[2]})).filter(d=>d.qs.length);
+}
+function samplesSection(){
+  const g=h('div',{class:'smp-g'});
+  const grp={verbal:'Verbal',nonverbal:'Non-Verbal',academics:'Academics'};
+  buildSamples().forEach((t,n)=>g.appendChild(h('div',{class:'smpc'},
+    h('span',{class:'tag'},grp[t.sub]),h('h4',{},t.name),h('p',{},t.qs.length+' MCQs \u00b7 15 minutes \u00b7 free, no login'),
+    h('button',{class:'gbtn full',type:'button',id:'smp-'+n,on:{click:()=>startSample(t)}},'Start sample test \u2192'))));
+  return g;
+}
+function leadSection(){
+  const Q=[['Courage','Facing danger and difficulty calmly, and doing the right thing when it is hard.'],['Integrity','Honest in word and action, even when nobody is watching.'],['Initiative','Acting without waiting to be told, and finding a way when there is no plan.'],['Team spirit','Putting the group before yourself and helping others succeed.'],['Decision making','Weighing facts quickly, deciding, and owning the result.'],['Responsibility','Finishing what you start and admitting your mistakes.'],['Discipline','Following rules and routine, on time and in order.'],['Communication','Speaking clearly and listening well, so others understand and trust you.'],['Resilience','Getting up after failure and staying steady under pressure.']];
+  const g=h('div',{class:'lq-g'});
+  Q.forEach((q,i)=>g.appendChild(h('div',{class:'lqc'},h('span',{class:'an'},String(i+1)),h('h4',{},q[0]),h('p',{},q[1]))));
+  return g;
+}
 function intro(){
   const name=LS.get('mc-user');
   const wa=waLink('Assalam o Alaikum. I want to join Mission Commission and need course access.\nDevice: '+deviceId());
@@ -220,7 +251,7 @@ function intro(){
     h('div',{class:'hero-tx'},
       h('p',{class:'eyb'},'Pakistan armed forces preparation'),
       h('h1',{class:'hh','aria-label':'Prepare like a future officer'},'PREPARE LIKE A ',h('span',{},'FUTURE OFFICER.')),
-      h('p',{class:'hp'},'ISSB, TCC, Long Course, AMC, PN Cadet, AFNS, PAF, SCC and PMA preparation in one place: timed mock tests, verbal, non-verbal and academic MCQs, and study files, on your phone and computer.'),
+      h('p',{class:'hp'},'ISSB, TCC, AMC, PN Cadet, AFNS, PAF and SCC preparation in one place: timed mock tests, verbal, non-verbal and academic MCQs, and study files, on your phone and computer.'),
       h('div',{class:'hbtns'},
         h('button',{class:'gbtn',id:'intro-browse',type:'button',on:{click:home}},'Explore all courses'),
         h('button',{class:'gbtn ghostl',id:'intro-login2',type:'button',on:{click:login}},'Student login'),
@@ -267,6 +298,8 @@ function intro(){
     h('div',{class:'lsec-in'},stats),
     sec('ic-courses','What we offer','Featured courses','Start with a course below, or see all of them.',h('div',{},feat,
       h('p',{class:'vall'},h('button',{class:'ilink',type:'button',on:{click:home}},'View all courses →')))),
+    sec('ic-samples','Try it free','Sample tests','Two verbal, two non-verbal and three academics tests of 15 MCQs each. No login needed.',samplesSection()),
+    sec('ic-lead','Be ready to lead','Leadership qualities','What the selection board looks for in a future officer.',leadSection()),
     sec('ic-adv','Why Mission Commission','What you get','Everything for the initial test in one place.',advg),
     sec('ic-how','How it works','Get access in four steps','',stg),
     sec('ic-faq','Common questions','Frequently asked questions','',faq),
@@ -438,6 +471,7 @@ function openFile(f,dl){
 function section(id,tab){
   if(!hasAccess(id)){lock(id);return}
   curSec=id; tab=tab||'tests';
+  if(id==='interview'&&window.iiOpen){iiOpen();return}
   const sec=SECTIONS.find(s=>s.id===id), files=FILES[id]||[];
   if(sec.parts&&tab==='tests')tab=sec.defPart;
   curTab=tab;
@@ -448,9 +482,9 @@ function section(id,tab){
   const nodes=[masthead(sec.name,home),wmark(),
     h('div',{class:'filters'},
       h('button',{class:'chip',type:'button',id:'back-courses',on:{click:home}},'All courses'),
-      ...(sec.parts?sec.parts.map(p=>h('button',{class:'chip',type:'button',id:'tab-'+p.id,'aria-pressed':tab===p.id,on:{click:()=>section(id,p.id)}},p.name+' ('+allIdx.filter(i=>inPart(i,p.id)).length+')'))
+      ...(sec.blank?[]:sec.parts?sec.parts.map(p=>h('button',{class:'chip',type:'button',id:'tab-'+p.id,'aria-pressed':tab===p.id,on:{click:()=>section(id,p.id)}},p.name+' ('+allIdx.filter(i=>inPart(i,p.id)).length+')'))
         :[h('button',{class:'chip',type:'button',id:'tab-tests','aria-pressed':tab==='tests',on:{click:()=>section(id,'tests')}},'Tests ('+idxs.length+')')]),
-      h('button',{class:'chip',type:'button',id:'tab-files','aria-pressed':tab==='files',on:{click:()=>section(id,'files')}},'Files ('+files.length+')'),
+      sec.blank?null:h('button',{class:'chip',type:'button',id:'tab-files','aria-pressed':tab==='files',on:{click:()=>section(id,'files')}},'Files ('+files.length+')'),
       h('span',{class:'label accl on',id:'acc-left'},'Access: '+accessInfo(id).left+' days left'))];
   if(tab==='files'){
     const box=h('div',{class:'group'},h('h2',{},h('span',{},'Files'),h('span',{class:'label'},sec.short)));
@@ -469,6 +503,7 @@ function section(id,tab){
     });
     nodes.push(box); mount(...nodes); return;
   }
+  if(sec.blank){nodes.push(h('div',{class:'empty',style:'margin-top:20px'},h('b',{},'Coming soon'),h('p',{},'Content for this section will be added soon.')));mount(...nodes);return}
   if(!idxs.length){
     nodes.push(h('div',{class:'empty',style:'margin-top:20px'},h('b',{},sec.parts?'No '+sec.parts.find(p=>p.id===tab).name+' tests yet.':'No tests in this section yet.'),h('p',{},'Tests added to '+(sec.parts?sec.parts.find(p=>p.id===tab).name+' in ':'')+sec.name+' will appear here.')));
     mount(...nodes); return;
@@ -517,14 +552,20 @@ function briefing(i){
 }
 
 /* ---------- EXAM ---------- */
+function exitTo(){if(S&&S.t&&S.t.sample)intro();else section(curSec,curTab)}
+function startSample(t){
+  S={i:-1,t,idx:0,ans:new Array(t.qs.length).fill(null),flag:new Array(t.qs.length).fill(false),secs:900,
+     end:Date.now()+900*1000,left:900,done:false};
+  drawExam();timer=setInterval(tick,250);
+}
 function start(i){
   const t=TESTS[i];
-  S={i,t,idx:0,ans:new Array(t.qs.length).fill(null),flag:new Array(t.qs.length).fill(false),
+  S={i,t,idx:0,ans:new Array(t.qs.length).fill(null),flag:new Array(t.qs.length).fill(false),secs:SECS,
      end:Date.now()+SECS*1000,left:SECS,done:false};
   drawExam();
   timer=setInterval(tick,250);
 }
-function title(){const n=TESTS.filter((x,j)=>x.sub===S.t.sub&&j<=S.i).length;return S.t.sub+' Test '+pad(n)}
+function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>x.sub===S.t.sub&&j<=S.i).length;return S.t.sub+' Test '+pad(n)}
 function tick(){
   S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
   const c=document.getElementById('clock');
@@ -573,7 +614,7 @@ function confirmExit(){
     h('p',{},'Your answers and your score for this attempt will be lost.'),
     h('div',{class:'row'},
       h('button',{class:'btn ghost',type:'button',id:'stay',on:{click:()=>document.getElementById('veil').remove()}},'Stay'),
-      h('button',{class:'btn danger',type:'button',id:'leave',on:{click:()=>{document.getElementById('veil').remove();S.done=true;clearInterval(timer);section(curSec,curTab)}}},'Leave test'))));
+      h('button',{class:'btn danger',type:'button',id:'leave',on:{click:()=>{document.getElementById('veil').remove();S.done=true;clearInterval(timer);exitTo()}}},'Leave test'))));
   document.body.appendChild(v); document.getElementById('stay').focus();
 }
 function confirmSubmit(){
@@ -603,13 +644,13 @@ document.addEventListener('keydown',e=>{
 function finish(auto){
   if(S.done)return; S.done=true; clearInterval(timer);
   const v=document.getElementById('veil'); if(v)v.remove();
-  const used=SECS-S.left;
+  const used=(S.secs||SECS)-S.left;
   const qs=S.t.qs; let ok=0,bad=0,none=0;
   qs.forEach((q,j)=>{const a=S.ans[j]; if(a===null)none++; else if(a===q.a)ok++; else bad++;});
-  const saved=LS.get('issb-results')||{};
+  if(S.i>=0){const saved=LS.get('issb-results')||{};
   const prev=saved[S.i];
   saved[S.i]={best:Math.max(ok,prev?prev.best:0),total:qs.length};
-  LS.set('issb-results',saved);
+  LS.set('issb-results',saved);}
   S.res={ok,bad,none,used,auto}; results('all');
 }
 function countUp(el,to){
@@ -621,7 +662,7 @@ function results(filter){
   const {ok,bad,none,used,auto}=S.res, qs=S.t.qs, n=qs.length, pct=Math.round(ok/n*100);
   const verdict=pct>=80?'Outstanding':pct>=65?'Well done':pct>=50?'Pass. Keep drilling':'Below standard. Retrain';
   const seg=(v,c)=>h('i',{style:'width:'+(v/n*100)+'%;background:var(--'+c+')'});
-  const top=[masthead('Debrief  |  '+title(),()=>section(curSec,curTab)),
+  const top=[masthead('Debrief  |  '+title(),exitTo),
     sealImg('stamp',LOGO_L,84),
     h('div',{class:'score'},
       h('div',{class:'big num'},h('span',{class:'n'},String(ok)),h('small',{},' / '+n)),
@@ -659,8 +700,8 @@ function results(filter){
   });
   if(!list.length)list.push(h('p',{class:'label'},'Nothing in this list.'));
   const foot=h('div',{class:'footer nav',style:'justify-content:center'},
-    h('button',{class:'btn',type:'button',id:'retake',on:{click:()=>start(S.i)}},'Retake test'),
-    h('button',{class:'btn ghost',type:'button',id:'home',on:{click:()=>section(curSec,curTab)}},'All tests'),
+    h('button',{class:'btn',type:'button',id:'retake',on:{click:()=>S.t.sample?startSample(S.t):start(S.i)}},'Retake test'),
+    h('button',{class:'btn ghost',type:'button',id:'home',on:{click:exitTo}},S.t.sample?'Back to home':'All tests'),
     h('button',{class:'btn ghost',type:'button',id:'courses',on:{click:home}},'All courses'));
   mount(...top,...list,foot);
   if(filter==='all'&&!S.counted){S.counted=true;countUp(document.querySelector('.big .n'),ok)}
