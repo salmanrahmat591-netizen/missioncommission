@@ -286,7 +286,10 @@ function blocks(bs){
     else if(t==='links')out.appendChild(h('div',{class:'glinks'},...x[1].map(l=>h('a',{href:l[1],target:'_blank',rel:'noopener noreferrer'},l[0]))));
     else if(t==='table')out.appendChild(h('div',{class:'tw'},h('table',{class:'ftb'},h('thead',{},h('tr',{},['Area','What to look for','Score / 5'].map(z=>h('th',{},z)))),h('tbody',{},...x[1].map(r=>h('tr',{},h('td',{},h('b',{},r[0])),h('td',{},r[1]),h('td',{},h('input',{type:'text',maxlength:'1',class:'sc','aria-label':r[0]+' score'}))))))));
     else if(t==='table2')out.appendChild(h('div',{class:'tw'},h('table',{class:'ftb t2'},h('tbody',{},...x[1].map(r=>h('tr',{},h('th',{},r[0]),h('td',{},r[1])))))));
+    else if(t==='qa2')out.appendChild(h('div',{class:'qa'},h('div',{class:'qq'},ic('mic',20),h('b',{},x[1][0])),h('div',{class:'qs'},h('span',{},'Answer'),x[1][1])));
     else if(t==='qa')out.appendChild(h('div',{class:'qa'},h('div',{class:'qq'},ic('mic',20),h('b',{},x[1][0])),h('div',{class:'qf'},h('span',{},'Strategy'),x[1][1]),h('div',{class:'qs'},h('span',{},'Sample answer'),x[1][2])));
+    else if(t==='note')out.appendChild(h('div',{class:'notebox'},h('b',{},x[1][0]),h('p',{},x[1][1])));
+    else if(t==='tbl')out.appendChild(h('div',{class:'tw'},h('table',{class:'ftb'},h('thead',{},h('tr',{},x[1][0].map(z=>h('th',{},z)))),h('tbody',{},...x[1][1].map(r=>h('tr',{},r.map((c,i)=>h('td',{},i===0?h('b',{},c):c))))))));
     else if(t==='blank'){for(let k=0;k<x[1];k++)out.appendChild(h('input',{type:'text',class:'blk','aria-label':'Line '+(k+1)}))}
     else if(t==='field')out.appendChild(fld(x[1],{w:'full'}));
   });
@@ -338,6 +341,7 @@ function go(view,arg){
   if(view==='exps')return exps();
   return hub();
 }
+window.IIK={ic,banner,blocks,fld,cbx:cb,tbl,sheet,fgrid,box13,dirOf,num,eduTable};
 window.iiGo=go;
 window.iiOpen=function(){go('hub')};
 })();

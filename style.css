@@ -448,3 +448,19 @@ body::before{background:#0e1424}
 .smpc,.lqc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(10,16,32,.05);display:flex;flex-direction:column;gap:6px}
 .smpc h4,.lqc h4{margin:4px 0 0;font-size:1.05rem}.smpc p,.lqc p{margin:0 0 8px;color:var(--muted);font-size:.9rem;line-height:1.5}.smpc .gbtn{margin-top:auto}
 .lqc{border-top:3px solid var(--gold)}
+/* ISSB section */
+.notebox{background:rgba(212,175,55,.1);border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;margin:10px 0}.notebox b{display:block;margin-bottom:3px}.notebox p{margin:0;line-height:1.55}
+.fh{margin-top:0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:12px 0}
+.thumb{position:relative;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;background:#000;aspect-ratio:4/3}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;left:4px;top:4px;background:var(--gold);color:#0b1020;border-radius:12px;padding:0 7px;font-size:.72rem;font-weight:800}
+.pimg{display:block;width:100%;max-width:720px;margin:10px auto;border-radius:10px;border:1px solid var(--line)}
+.pointer{font-size:1.25rem;line-height:1.6;padding:18px;border:2px dashed var(--gold);border-radius:12px;margin:12px 0;color:#0e1424;text-align:center;font-weight:600}
+.etimer.big{padding:12px 16px}.etimer .ph{color:#c9d1e6;font-size:.9rem}.etimer.sticky{position:sticky;top:0;z-index:20}
+.watw{text-align:center;font-size:2.4rem;margin:18px 0;color:#0e1424}.watin{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:1.1rem;border:1.5px solid #8a8f9c;border-radius:8px}
+.srtta{width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1.5px solid #8a8f9c;border-radius:8px;background:#fff;color:#111;margin-top:6px}
+.scn.good{border-left-color:#2e9b5e}
+.oq{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--panel)}.oq legend{font-weight:700;padding:0 6px;line-height:1.4}
+.lik{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}.lik.v{grid-template-columns:1fr}
+.lk{display:flex;gap:6px;align-items:center;font-size:.85rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.lk:has(input:checked){background:#0e1424;color:#fff;border-color:var(--gold)}
+.sumbox ol{max-height:none}

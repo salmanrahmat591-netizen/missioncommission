@@ -55,11 +55,11 @@ const SECTIONS=[
   {id:'tcc',name:'Technical Cadet Course',short:'TCC',tests:i=>!TESTS[i].course,defPart:'verbal',parts:PARTS},
   {id:'amc',name:'Army Medical Course',short:'AMC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'pn',name:'PN Cadet',short:'PNC',tests:i=>!!TESTS[i].shared||!TESTS[i].course,defPart:'verbal',parts:PARTS},
-  {id:'issb',name:'ISSB (Inter Services Selection Board)',short:'ISSB',tests:i=>false,blank:true},
+  {id:'issb',name:'ISSB (Inter Services Selection Board)',short:'ISSB',tests:i=>false},
   {id:'interview',name:'Initial Interview',short:'INT',tests:i=>false},
   {id:'afns',name:'AFNS (Armed Forces Nursing Service)',short:'AFNS',tests:i=>!!TESTS[i].shared||TESTS[i].course==='afns',defPart:'verbal',parts:PARTS},
   {id:'lcc',name:'LCC (Lady Cadet Course)',short:'LCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
-  {id:'paf',name:'PAF (Pakistan Air Force)',short:'PAF',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
+  {id:'paf',name:'PAF (Pakistan Air Force)',short:'PAF',tests:i=>!!TESTS[i].shared||!TESTS[i].course,defPart:'verbal',parts:PARTS},
   {id:'scc',name:'SCC (Short Commission Course)',short:'SCC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS}];
 const FILES=window.FILES;
 /* PN Cadet uses the same academic study files as TCC. */
@@ -151,6 +151,8 @@ function lock(id){
 }
 
 let curSec='tcc', curTab='tests';
+/* PAF shows the TCC academics under plain subject headings (Physics, English, Mathematics). */
+const dsub=t=>(curSec==='paf'&&!t.course&&t.part==='academics')?(/English/.test(t.sub)?'English':/Math/.test(t.sub)?'Mathematics':'Physics'):t.sub;
 const secIdx=sec=>TESTS.map((t,i)=>i).filter(sec.tests);
 
 function home(){
@@ -162,7 +164,7 @@ function home(){
     grid.appendChild(h('div',{class:'card'},
       h('div',{class:'cardhead'},h('span',{class:'label'},sec.short),icon(sec.id)),
       h('h3',{},sec.name),
-      sec.id==='interview'?h('div',{class:'meta'},h('span',{},'5 portions'),h('span',{},'Forms'),h('span',{},'Essays'),h('span',{},'Experiences')):h('div',{class:'meta'},h('span',{},nt+(nt===1?' test':' tests')),h('span',{},nq+' questions'),h('span',{},nf+(nf===1?' file':' files'))),
+      sec.id==='issb'?h('div',{class:'meta'},h('span',{},'7 portions'),h('span',{},'Psychology'),h('span',{},'GTO'),h('span',{},'OPI')):sec.id==='interview'?h('div',{class:'meta'},h('span',{},'5 portions'),h('span',{},'Forms'),h('span',{},'Essays'),h('span',{},'Experiences')):h('div',{class:'meta'},h('span',{},nt+(nt===1?' test':' tests')),h('span',{},nq+' questions'),h('span',{},nf+(nf===1?' file':' files'))),
       h('div',{class:'label accl'+(ai.s==='ok'?' on':'')},ai.s==='ok'?'Unlocked \u00b7 '+ai.left+(ai.left===1?' day left':' days left'):ai.s==='expired'?'Access ended':'Locked'),
       h('button',{class:'btn',type:'button',id:'sec-'+sec.id,on:{click:()=>section(sec.id,'tests')}},ai.s==='ok'?'Enter':'Request access')));
   });
@@ -472,6 +474,7 @@ function section(id,tab){
   if(!hasAccess(id)){lock(id);return}
   curSec=id; tab=tab||'tests';
   if(id==='interview'&&window.iiOpen){iiOpen();return}
+  if(id==='issb'&&window.issbOpen){issbOpen();return}
   const sec=SECTIONS.find(s=>s.id===id), files=FILES[id]||[];
   if(sec.parts&&tab==='tests')tab=sec.defPart;
   curTab=tab;
@@ -514,7 +517,7 @@ function section(id,tab){
     h('div',{},h('b',{},String(total)),h('span',{class:'label'},'Questions')),
     h('div',{},h('b',{},MINUTES+' min'),h('span',{class:'label'},'Per test'))));
   const groups={};
-  idxs.forEach(i=>{(groups[TESTS[i].sub]=groups[TESTS[i].sub]||[]).push(i)});
+  idxs.forEach(i=>{const k=dsub(TESTS[i]);(groups[k]=groups[k]||[]).push(i)});
   for(const sub in groups){
     const g=h('div',{class:'group'},h('h2',{},h('span',{},sub),h('span',{class:'label'},groups[sub].length+' tests')));
     const grid=h('div',{class:'grid'});
@@ -539,11 +542,11 @@ function section(id,tab){
 /* ---------- BRIEFING ---------- */
 function briefing(i){
   const t=TESTS[i];
-  const n=TESTS.filter((x,j)=>x.sub===t.sub&&j<=i).length;
+  const n=TESTS.filter((x,j)=>dsub(x)===dsub(t)&&(curSec!=='paf'||!x.course)&&j<=i).length;
   mount(masthead('Mission briefing',()=>section(curSec,curTab)),
     h('div',{class:'group'},
       sealImg('seal',LOGO_L,108),
-      h('h2',{},h('span',{},t.sub+' Test '+pad(n)),h('span',{class:'label'},t.qs.length+' questions  |  '+MINUTES+' min')),
+      h('h2',{},h('span',{},dsub(t)+' Test '+pad(n)),h('span',{class:'label'},t.qs.length+' questions  |  '+MINUTES+' min')),
       h('p',{},'Read each question and mark one option. Leave a question blank if you are unsure. You can flag questions and return to them before the clock runs out.'),
       h('p',{},'The clock starts the moment you press Start.'),
       h('div',{class:'nav'},
@@ -565,7 +568,7 @@ function start(i){
   drawExam();
   timer=setInterval(tick,250);
 }
-function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>x.sub===S.t.sub&&j<=S.i).length;return S.t.sub+' Test '+pad(n)}
+function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>dsub(x)===dsub(S.t)&&(curSec!=='paf'||!x.course)&&j<=S.i).length;return dsub(S.t)+' Test '+pad(n)}
 function tick(){
   S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
   const c=document.getElementById('clock');
