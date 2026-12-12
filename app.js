@@ -52,7 +52,7 @@ function toggleTheme(){
 const PARTS=[{id:'verbal',name:'Verbal'},{id:'nonverbal',name:'Non-Verbal'},{id:'academics',name:'Academics'}];
 /* Tests marked shared:true (the verbal ones) show in the Verbal portion of every course. */
 const SECTIONS=[
-  {id:'long',name:'PMA Long Course',short:'PMA LC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
+  {id:'long',name:'PMA Long Course',short:'PMA LC',tests:i=>!!TESTS[i].shared||TESTS[i].course==='long',defPart:'verbal',parts:PARTS},
   {id:'tcc',name:'Technical Cadet Course',short:'TCC',tests:i=>!TESTS[i].course,defPart:'verbal',parts:PARTS},
   {id:'amc',name:'Army Medical Course',short:'AMC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'pn',name:'PN Cadet',short:'PNC',tests:i=>!!TESTS[i].shared||!TESTS[i].course,defPart:'verbal',parts:PARTS},
@@ -155,7 +155,7 @@ function lock(id){
 
 let curSec='tcc', curTab='tests';
 /* PAF shows the TCC academics under plain subject headings (Physics, English, Mathematics). */
-const dsub=t=>((curSec==='paf'||curSec==='long')&&!t.course&&t.part==='academics')?(/English/.test(t.sub)?'English':/Math/.test(t.sub)?'Mathematics':'Physics'):t.sub;
+const dsub=t=>(curSec==='paf'&&!t.course&&t.part==='academics')?(/English/.test(t.sub)?'English':/Math/.test(t.sub)?'Mathematics':'Physics'):t.sub;
 const secIdx=sec=>TESTS.map((t,i)=>i).filter(sec.tests);
 
 function home(){
@@ -545,7 +545,7 @@ function section(id,tab){
 /* ---------- BRIEFING ---------- */
 function briefing(i){
   const t=TESTS[i];
-  const n=TESTS.filter((x,j)=>dsub(x)===dsub(t)&&(curSec!=='paf'&&curSec!=='long'||!x.course)&&j<=i).length;
+  const n=TESTS.filter((x,j)=>dsub(x)===dsub(t)&&(curSec==='long'?x.course==='long':(curSec!=='paf'||!x.course))&&j<=i).length;
   mount(masthead('Mission briefing',()=>section(curSec,curTab)),
     h('div',{class:'group'},
       sealImg('seal',LOGO_L,108),
@@ -571,7 +571,7 @@ function start(i){
   drawExam();
   timer=setInterval(tick,250);
 }
-function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>dsub(x)===dsub(S.t)&&(curSec!=='paf'&&curSec!=='long'||!x.course)&&j<=S.i).length;return dsub(S.t)+' Test '+pad(n)}
+function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>dsub(x)===dsub(S.t)&&(curSec==='long'?x.course==='long':(curSec!=='paf'||!x.course))&&j<=S.i).length;return dsub(S.t)+' Test '+pad(n)}
 function tick(){
   S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
   const c=document.getElementById('clock');
