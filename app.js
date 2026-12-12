@@ -52,6 +52,7 @@ function toggleTheme(){
 const PARTS=[{id:'verbal',name:'Verbal'},{id:'nonverbal',name:'Non-Verbal'},{id:'academics',name:'Academics'}];
 /* Tests marked shared:true (the verbal ones) show in the Verbal portion of every course. */
 const SECTIONS=[
+  {id:'long',name:'PMA Long Course',short:'PMA LC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'tcc',name:'Technical Cadet Course',short:'TCC',tests:i=>!TESTS[i].course,defPart:'verbal',parts:PARTS},
   {id:'amc',name:'Army Medical Course',short:'AMC',tests:i=>!!TESTS[i].shared,defPart:'verbal',parts:PARTS},
   {id:'pn',name:'PN Cadet',short:'PNC',tests:i=>!!TESTS[i].shared||!TESTS[i].course,defPart:'verbal',parts:PARTS},
@@ -64,6 +65,8 @@ const SECTIONS=[
 const FILES=window.FILES;
 /* PN Cadet uses the same academic study files as TCC. */
 if(!FILES.pn)FILES.pn=FILES.tcc;
+/* PMA Long Course: TCC academic files plus the long course Q&A book. */
+if(!FILES.long)FILES.long=[{name:'Long Course Academics Q&A (Physics, Chemistry, English)',path:'pdfs/Long-Course-Academics-QA.pdf',note:'PDF  |  Mission Commission'}].concat(FILES.tcc);
 /* ---------- Course access (WhatsApp request -> owner-signed unlock code, 30 days per course) ---------- */
 const PUBKEY={kty:'EC',crv:'P-256',x:'B9zNDyali6CUTAOBnnvAhDmsU7bbpVZ7qV6vSuQyKbM',y:'N9ID3D8zQfM920r36i_Wjqo2AQh9GD8BshbI9Rg6mp8',ext:true};
 const OWNER_WA='923187504964', OWNER_SHOW='0318 7504964', ACCESS_DAYS=30;
@@ -152,7 +155,7 @@ function lock(id){
 
 let curSec='tcc', curTab='tests';
 /* PAF shows the TCC academics under plain subject headings (Physics, English, Mathematics). */
-const dsub=t=>(curSec==='paf'&&!t.course&&t.part==='academics')?(/English/.test(t.sub)?'English':/Math/.test(t.sub)?'Mathematics':'Physics'):t.sub;
+const dsub=t=>((curSec==='paf'||curSec==='long')&&!t.course&&t.part==='academics')?(/English/.test(t.sub)?'English':/Math/.test(t.sub)?'Mathematics':'Physics'):t.sub;
 const secIdx=sec=>TESTS.map((t,i)=>i).filter(sec.tests);
 
 function home(){
@@ -542,7 +545,7 @@ function section(id,tab){
 /* ---------- BRIEFING ---------- */
 function briefing(i){
   const t=TESTS[i];
-  const n=TESTS.filter((x,j)=>dsub(x)===dsub(t)&&(curSec!=='paf'||!x.course)&&j<=i).length;
+  const n=TESTS.filter((x,j)=>dsub(x)===dsub(t)&&(curSec!=='paf'&&curSec!=='long'||!x.course)&&j<=i).length;
   mount(masthead('Mission briefing',()=>section(curSec,curTab)),
     h('div',{class:'group'},
       sealImg('seal',LOGO_L,108),
@@ -568,7 +571,7 @@ function start(i){
   drawExam();
   timer=setInterval(tick,250);
 }
-function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>dsub(x)===dsub(S.t)&&(curSec!=='paf'||!x.course)&&j<=S.i).length;return dsub(S.t)+' Test '+pad(n)}
+function title(){if(S.t.sample)return S.t.name;const n=TESTS.filter((x,j)=>dsub(x)===dsub(S.t)&&(curSec!=='paf'&&curSec!=='long'||!x.course)&&j<=S.i).length;return dsub(S.t)+' Test '+pad(n)}
 function tick(){
   S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
   const c=document.getElementById('clock');
