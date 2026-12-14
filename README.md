@@ -26,8 +26,8 @@ Technical Cadet Course, Army Medical Course, PN Cadet, ISSB, Initial Interview, 
 ## How access works
 1. A student taps a locked course. WhatsApp opens with a ready request to the owner.
 2. The owner opens the Admin button (top corner), logs in, pastes the request and taps Allow or Deny.
-3. Allow produces a link. The owner sends it on WhatsApp. Tapping it unlocks that course on the student's device for 30 days.
-4. After 30 days the course locks again.
+3. Allow produces a link. The owner sends it on WhatsApp. Tapping it unlocks that course on the student's device for the approved days (30, 60 or 90).
+4. After the approved days the course locks again.
 
 This is a client-side system. It stops casual sharing but cannot hide the questions from a technical user. A server version is the next step.
 

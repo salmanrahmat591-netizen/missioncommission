@@ -106,7 +106,7 @@ async function checkCode(raw,id){
     if(!SECTIONS.some(s=>s.id===c))return {ok:false,msg:'This code is not valid.'};
     if(id&&c!==id)return {ok:false,msg:'This code is for a different course.'};
     if(d!==deviceId())return {ok:false,msg:'This code was issued for another device. Send a new request from this device.'};
-    if(!(exp>iss)||exp-iss>32*86400)return {ok:false,msg:'This code is not valid.'};
+    if(!(exp>iss)||exp-iss>95*86400)return {ok:false,msg:'This code is not valid.'};
     if(Date.now()>=exp*1000)return {ok:false,msg:'This code has expired. Send a new request.'};
     if(Date.now()<iss*1000-86400000)return {ok:false,msg:'Your device clock looks wrong. Fix the date and time, then try again.'};
     const all=LS.get('mc-access')||{};all[c]={d,iss,exp};LS.set('mc-access',all);
@@ -121,9 +121,9 @@ function lock(id){
   const reqCode='MC-'+id.toUpperCase()+'-'+dev;
   const msg='Assalam o Alaikum. I would like access to *'+sec.name+'* on Mission Commission.\nRequest code: '+reqCode;
   const wa=waLink(msg), waWeb=waWebLink(msg);
-  const note=info.s==='expired'?'Your 30-day access to this course ended on '+fmtDate(info.exp)+'. Send a new request to continue.':
+  const note=info.s==='expired'?'Your access to this course ended on '+fmtDate(info.exp)+'. Send a new request to continue.':
     info.s==='clock'?'Your device clock was set back. Access is paused. Send a new request to continue.':
-    'This course needs the owner’s permission. Access lasts 30 days.';
+    'This course needs the owner’s permission. Access lasts 30, 60 or 90 days, as the owner approves.';
   const out=h('div',{class:'lockmsg',id:'lock-msg','aria-live':'polite'});
   const inp=h('input',{type:'text',id:'code-in',class:'codein',placeholder:'MC1.…  or paste code here',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Unlock code'});
   const go=async()=>{
@@ -261,7 +261,7 @@ function intro(){
         h('button',{class:'gbtn',id:'intro-browse',type:'button',on:{click:home}},'Explore all courses'),
         h('button',{class:'gbtn ghostl',id:'intro-login2',type:'button',on:{click:login}},'Student login'),
         wa_btn),
-      h('p',{class:'hchk'},h('span',{},'✓ Timed tests with results'),h('span',{},'✓ Files to view and download'),h('span',{},'✓ 30 days access per course')),
+      h('p',{class:'hchk'},h('span',{},'✓ Timed tests with results'),h('span',{},'✓ Files to view and download'),h('span',{},'✓ 30 to 90 days access per course')),
       name?h('p',{class:'hchk'},'Welcome back, '+name+'.'):null),
     emblem));
   const stats=h('div',{class:'stats'},
@@ -283,13 +283,13 @@ function intro(){
     ['Study files','Notes and solved MCQs you can open and download from each course.'],
     ['Pictures kept exact','Non-verbal questions keep their original shapes and options.'],
     ['Phone friendly','Works in Chrome or Safari on any phone, tablet or computer.'],
-    ['Safe access','Your unlock link works on your device for 30 days. No password to remember.']];
+    ['Safe access','Your unlock link works on your device for the days approved (30 to 90). No password to remember.']];
   const advg=h('div',{class:'agrid'});
   adv.forEach((a,i)=>advg.appendChild(h('div',{class:'acard'},h('span',{class:'an'},String(i+1)),h('h4',{},a[0]),h('p',{},a[1]))));
-  const steps=[['Request','Choose a course and send the request on WhatsApp.'],['Approval','The owner approves your request.'],['Open link','Tap the access link you receive. The course unlocks.'],['Practice','Take tests and study files for 30 days.']];
+  const steps=[['Request','Choose a course and send the request on WhatsApp.'],['Approval','The owner approves your request.'],['Open link','Tap the access link you receive. The course unlocks.'],['Practice','Take tests and study files until your access ends.']];
   const stg=h('div',{class:'sgrid'});
   steps.forEach((s,i)=>stg.appendChild(h('div',{class:'scard'},h('span',{class:'sn'},'0'+(i+1)),h('h4',{},s[0]),h('p',{},s[1]))));
-  const faqs=[['How do I get access to a course?','Tap Request access, send the WhatsApp message, and wait for the owner. When approved you get a link; opening it unlocks the course on your device for 30 days.'],
+  const faqs=[['How do I get access to a course?','Tap Request access, send the WhatsApp message, and wait for the owner. When approved you get a link; opening it unlocks the course on your device for the approved period (30, 60 or 90 days).'],
     ['Does it work on mobile and computer?','Yes. Open the website in Chrome or Safari. Do not open it inside a chat app preview.'],
     ['Can I use the code on another device?','No. Each unlock is tied to the device that requested it. Request again from the new device.'],
     ['Can I download the files?','Yes. Every course has a Files tab where you can view and download notes.']];
@@ -391,7 +391,7 @@ function adminPanel(){
   let cur=null;
   const req=h('textarea',{id:'adm-req',class:'reqtext',rows:'3',style:'margin-top:8px',placeholder:'Paste the student’s WhatsApp message or the request code (MC-TCC-ABCDE)','aria-label':'Student request'});
   const info=h('div',{class:'lockmsg',id:'adm-info'});
-  const days=h('input',{type:'number',id:'adm-days',class:'codein',value:'30',min:'1',max:'31','aria-label':'Days of access',style:'max-width:110px;flex:0 0 110px'});
+  const days=h('select',{id:'adm-days',class:'codein','aria-label':'Days of access',style:'max-width:150px;flex:0 0 150px'},...[7,15,30,45,60,90].map(n=>h('option',{value:String(n),selected:n===30},n+' days')));
   const linkIn=h('input',{type:'text',id:'adm-link',class:'codein',placeholder:'https://your-site.netlify.app',autocapitalize:'off',spellcheck:'false','aria-label':'App website link',value:LS.get('mc-applink')||(/^https?:/.test(location.href)?location.href.split('#')[0]:'')});
   const out=h('textarea',{id:'adm-out',class:'reqtext',rows:'4',readonly:'readonly','aria-label':'Reply to send',style:'margin-top:12px'});
   const outbox=h('div',{hidden:true},out);
@@ -421,7 +421,7 @@ function adminPanel(){
   });
   async function doAllow(){
     if(!cur)return;
-    const d=Math.min(31,Math.max(1,+days.value||30)),iss=Math.floor(Date.now()/1000),exp=iss+d*86400;
+    const d=Math.min(93,Math.max(1,+days.value||30)),iss=Math.floor(Date.now()/1000),exp=iss+d*86400;
     const body=new TextEncoder().encode([cur.id,cur.dev,iss,exp].join('|'));
     const sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},ADMINKEY,body));
     const code='MC1.'+u64(body)+'.'+u64(sig), base=linkIn.value.trim().split('#')[0];
